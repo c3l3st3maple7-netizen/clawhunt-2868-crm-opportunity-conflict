@@ -1,0 +1,76 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: gate (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_local_pw
+          POSTGRES_DB: crm_qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d crm_qa"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:ci_local_pw@127.0.0.1:5432/crm_qa
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install (pinned dependencies)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev]'
+
+      - name: PostgreSQL version
+        run: |
+          python - <<'PY'
+          import os
+          import psycopg
+          dsn = os.environ["DATABASE_URL"].replace("postgresql+psycopg", "postgresql")
+          with psycopg.connect(dsn) as conn:
+              print(conn.execute("select version()").fetchone()[0])
+          PY
+
+      - name: Migrate a from-scratch database
+        run: python -m alembic upgrade head
+
+      - name: Schema drift (alembic check)
+        run: python -m alembic check
+
+      - name: Lint (ruff)
+        run: python -m ruff check --force-exclude app tests
+
+      - name: Types (mypy)
+        run: python -m mypy app tests
+
+      - name: Tests (pytest, real PostgreSQL 16)
+        run: python -m pytest -vv

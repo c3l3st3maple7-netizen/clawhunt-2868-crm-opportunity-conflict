@@ -1,0 +1,86 @@
+postgres: PostgreSQL 16.4 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+schema reset: qa_2868
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 210a569a5922, opportunity duplicate and merge schema
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+No new upgrade operations detected.
+All checks passed!
+Success: no issues found in 15 source files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: /workspace/bounty-work/poc-2868
+configfile: pyproject.toml
+testpaths: tests
+plugins: asyncio-1.5.0, cov-7.1.0, hypothesis-6.170.28, anyio-4.16.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 57 items
+
+tests/test_create_intercept.py::test_create_is_refused_409_with_the_conflicting_id PASSED [  1%]
+tests/test_create_intercept.py::test_create_is_allowed_when_the_current_user_owns_the_conflict PASSED [  3%]
+tests/test_create_intercept.py::test_force_without_the_permission_is_403_and_creates_nothing PASSED [  5%]
+tests/test_create_intercept.py::test_force_with_a_short_reason_is_422 PASSED [  7%]
+tests/test_create_intercept.py::test_force_with_a_201_character_reason_is_422 PASSED [  8%]
+tests/test_create_intercept.py::test_force_with_permission_persists_the_reason PASSED [ 10%]
+tests/test_create_intercept.py::test_reason_without_force_is_refused PASSED [ 12%]
+tests/test_create_intercept.py::test_a_closed_stage_is_not_a_duplicate PASSED [ 14%]
+tests/test_create_intercept.py::test_a_different_space_type_is_not_a_duplicate PASSED [ 15%]
+tests/test_create_intercept.py::test_default_win_probability_follows_the_stage PASSED [ 17%]
+tests/test_create_intercept.py::test_create_is_tenant_scoped PASSED      [ 19%]
+tests/test_duplicate_check.py::test_duplicate_check_lists_open_opportunity_of_same_company_and_space_type PASSED [ 21%]
+tests/test_duplicate_check.py::test_duplicate_check_ignores_a_different_space_type PASSED [ 22%]
+tests/test_duplicate_check.py::test_duplicate_check_ignores_closed_stages PASSED [ 24%]
+tests/test_duplicate_check.py::test_duplicate_check_without_space_type_compares_the_company_only PASSED [ 26%]
+tests/test_duplicate_check.py::test_duplicate_check_skips_soft_deleted_records PASSED [ 28%]
+tests/test_duplicate_check.py::test_duplicate_check_does_not_leak_another_organisation PASSED [ 29%]
+tests/test_duplicate_check.py::test_duplicate_check_unknown_company_is_404 PASSED [ 31%]
+tests/test_duplicate_check.py::test_duplicate_check_requires_a_tenant_header PASSED [ 33%]
+tests/test_duplicate_check.py::test_duplicate_check_reads_only_the_calling_organisation PASSED [ 35%]
+tests/test_merge.py::test_merge_repoints_interactions_and_leads_to_the_master PASSED [ 36%]
+tests/test_merge.py::test_merge_takes_the_furthest_stage_and_its_default_win_rate PASSED [ 38%]
+tests/test_merge.py::test_merge_applies_field_choices_and_keeps_the_master_otherwise PASSED [ 40%]
+tests/test_merge.py::test_merge_soft_deletes_duplicates_with_merged_into_id PASSED [ 42%]
+tests/test_merge.py::test_records_one_change_row_per_record_sharing_the_operation_id PASSED [ 43%]
+tests/test_merge.py::test_merge_refuses_records_of_different_companies PASSED [ 45%]
+tests/test_merge.py::test_merge_refuses_a_closed_duplicate PASSED        [ 47%]
+tests/test_merge.py::test_merge_refuses_a_record_with_a_contract PASSED  [ 49%]
+tests/test_merge.py::test_merge_needs_confirm PASSED                     [ 50%]
+tests/test_merge.py::test_merge_accepts_at_most_five_duplicates PASSED   [ 52%]
+tests/test_merge.py::test_master_cannot_appear_among_duplicates PASSED   [ 54%]
+tests/test_merge.py::test_merge_requires_its_permission_code PASSED      [ 56%]
+tests/test_merge.py::test_merge_cannot_reach_another_organisations_record PASSED [ 57%]
+tests/test_merge.py::test_after_merge_the_duplicate_check_is_clean PASSED [ 59%]
+tests/test_merge.py::test_unknown_opportunity_is_404 PASSED              [ 61%]
+tests/test_merge.py::test_unknown_field_choice_is_refused PASSED         [ 63%]
+tests/test_migration.py::test_migration_round_trip PASSED                [ 64%]
+tests/test_qa_hardening.py::test_merge_refuses_a_null_amount_choice PASSED [ 66%]
+tests/test_qa_hardening.py::test_merge_accepts_null_for_an_optional_choice PASSED [ 68%]
+tests/test_qa_hardening.py::test_create_seats_above_int4_is_a_422_not_a_500 PASSED [ 70%]
+tests/test_qa_hardening.py::test_create_amount_above_int8_is_a_422_not_a_500 PASSED [ 71%]
+tests/test_qa_hardening.py::test_merge_choices_above_int4_are_a_422_not_a_500[seats_needed] PASSED [ 73%]
+tests/test_qa_hardening.py::test_merge_choices_above_int4_are_a_422_not_a_500[area_sqm] PASSED [ 75%]
+tests/test_qa_hardening.py::test_merge_amount_choice_at_the_int8_bound_is_accepted PASSED [ 77%]
+tests/test_qa_hardening.py::test_blank_space_type_on_create_still_collides_on_the_company PASSED [ 78%]
+tests/test_qa_hardening.py::test_blank_space_type_is_stored_as_null PASSED [ 80%]
+tests/test_qa_hardening.py::test_blank_space_type_in_the_check_compares_the_company_only PASSED [ 82%]
+tests/test_qa_hardening.py::test_whitespace_only_name_is_refused PASSED  [ 84%]
+tests/test_qa_hardening.py::test_name_is_stored_without_surrounding_spaces PASSED [ 85%]
+tests/test_qa_hardening.py::test_concurrent_creates_leave_exactly_one_opportunity PASSED [ 87%]
+tests/test_qa_hardening.py::test_validation_errors_use_the_business_envelope PASSED [ 89%]
+tests/test_qa_hardening.py::test_a_malformed_identifier_uses_the_business_envelope PASSED [ 91%]
+tests/test_qa_hardening.py::test_merge_choices_are_trimmed_before_they_are_stored PASSED [ 92%]
+tests/test_qa_hardening.py::test_merge_accepts_five_duplicates_and_repoints_every_one PASSED [ 94%]
+tests/test_qa_hardening.py::test_blank_owner_falls_back_to_the_caller PASSED [ 96%]
+tests/test_qa_hardening.py::test_backfilling_a_closed_opportunity_still_hits_the_conflict PASSED [ 98%]
+tests/test_qa_hardening.py::test_a_company_without_open_records_accepts_a_closed_record PASSED [100%]
+
+======================== 57 passed in 77.29s (0:01:17) =========================
